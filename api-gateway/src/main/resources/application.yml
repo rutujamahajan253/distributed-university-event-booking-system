@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:3000"
+            allowedMethods:
+              - "GET"
+              - "POST"
+              - "PUT"
+              - "DELETE"
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+      routes:
+        # Route for Event Service
+        - id: event-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/events/**
+          filters:
+            - StripPrefix=1
+
+        # For Booking Service (Member B)
+        - id: booking-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/bookings/**
+          filters:
+            - StripPrefix=1
+
+        # For Payment Service (Member C)
+        - id: payment-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/payments/**
+          filters:
+            - StripPrefix=1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
